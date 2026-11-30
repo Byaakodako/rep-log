@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0e1122">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Rep Log</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one phone column — day picker, exercise log, save, history */
+:root{--bg:#f3eee2;--card:#fffaf0;--fg:#171b2e;--mut:#5d6078;--line:#cdbd93;--acc:#7d5c14;--on:#fffaf0;--warn:#8a3b12;--d:'Cinzel',Georgia,serif;--b:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1122;--card:#171b31;--fg:#eee8d8;--mut:#a5a6bd;--line:#4a4260;--acc:#d6b25e;--on:#171306;--warn:#f0a875;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1122;--card:#171b31;--fg:#eee8d8;--mut:#a5a6bd;--line:#4a4260;--acc:#d6b25e;--on:#171306;--warn:#f0a875;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--b);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+main{max-width:520px;margin:auto;display:grid;gap:14px}
+h1,h2,h3{font-family:var(--d);margin:0;line-height:1.1}
+h1{font-size:40px;text-transform:uppercase}h2{font-size:26px;margin-top:12px}h3{font-size:21px}
+p{margin:0}.mut{color:var(--mut);font-size:13px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri,[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:8px;min-width:0}
+.row{display:grid;grid-template-columns:44px 1fr 1fr 52px;gap:8px;align-items:center}
+.row.head{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+input{width:100%;min-width:0;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:17px;font-variant-numeric:tabular-nums}
+.tip{color:var(--warn);font-size:13px;font-weight:600}
+.link{border:0;background:none;color:var(--acc);justify-self:start;padding:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#timer{font:700 34px var(--d);font-variant-numeric:tabular-nums}
+.flex{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.box{border-radius:4px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--line)}
+button,input{border-radius:4px}
+h1{font-size:36px}h2{font-size:23px}h3{font-size:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gears{width:110px;height:100px;flex:none;color:var(--acc);overflow:visible}
+.g{transform-box:fill-box;transform-origin:center;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.dial{width:64px;height:64px;color:var(--acc)}
+#hand{transform-origin:32px 32px}
+.clock{display:flex;align-items:center;gap:12px}
+#quote{font:600 19px/1.35 var(--d);text-wrap:balance}
+@media (prefers-reduced-motion:reduce){.g{transition:none}}
+summary{cursor:pointer;font:700 17px var(--d);min-height:28px}details ul{margin:0;padding-left:18px;display:grid;gap:6px}
+</style>
+</head><body>
+<main>
+<header><div><h1>Rep Log</h1><p class="mut" id="week"></p></div><svg class="gears" viewBox="0 0 110 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><g class="g" data-d="1"><polygon points="69.0,56.0 73.9,58.7 73.3,62.6 67.9,63.9 66.8,67.1 70.3,71.4 68.3,74.9 62.8,74.0 60.5,76.5 62.1,81.9 58.9,84.3 54.2,81.3 51.1,82.8 50.5,88.3 46.6,89.3 43.4,84.8 40.0,85.0 37.3,89.9 33.4,89.3 32.1,83.9 28.9,82.8 24.6,86.3 21.1,84.3 22.0,78.8 19.5,76.5 14.1,78.1 11.7,74.9 14.7,70.2 13.2,67.1 7.7,66.5 6.7,62.6 11.2,59.4 11.0,56.0 6.1,53.3 6.7,49.4 12.1,48.1 13.2,44.9 9.7,40.6 11.7,37.1 17.2,38.0 19.5,35.5 17.9,30.1 21.1,27.7 25.8,30.7 28.9,29.2 29.5,23.7 33.4,22.7 36.6,27.2 40.0,27.0 42.7,22.1 46.6,22.7 47.9,28.1 51.1,29.2 55.4,25.7 58.9,27.7 58.0,33.2 60.5,35.5 65.9,33.9 68.3,37.1 65.3,41.8 66.8,44.9 72.3,45.5 73.3,49.4 68.8,52.6"/><circle cx="40" cy="56" r="25"/><line x1="40" y1="56" x2="65.0" y2="56.0"/><line x1="40" y1="56" x2="52.5" y2="77.7"/><line x1="40" y1="56" x2="27.5" y2="77.7"/><line x1="40" y1="56" x2="15.0" y2="56.0"/><line x1="40" y1="56" x2="27.5" y2="34.3"/><line x1="40" y1="56" x2="52.5" y2="34.3"/><circle cx="40" cy="56" r="3"/></g><g class="g" data-d="-1"><polygon points="104.0,27.0 108.9,29.5 108.1,33.2 102.7,33.6 101.3,36.2 104.0,40.9 101.4,43.6 96.6,41.0 94.1,42.5 93.8,47.9 90.1,48.8 87.5,44.0 84.6,43.8 81.4,48.3 77.9,47.0 78.2,41.6 75.9,39.8 70.8,41.9 68.5,38.9 71.7,34.5 70.7,31.8 65.3,30.8 65.0,27.0 70.1,25.1 70.7,22.2 66.7,18.4 68.5,15.1 73.8,16.2 75.9,14.2 74.6,8.8 77.9,7.0 81.7,10.8 84.6,10.2 86.4,5.0 90.1,5.2 91.3,10.6 94.1,11.5 98.4,8.2 101.4,10.4 99.5,15.5 101.3,17.8 106.7,17.3 108.1,20.8 103.8,24.1"/><circle cx="87" cy="27" r="13"/><line x1="87" y1="27" x2="100.0" y2="27.0"/><line x1="87" y1="27" x2="93.5" y2="38.3"/><line x1="87" y1="27" x2="80.5" y2="38.3"/><line x1="87" y1="27" x2="74.0" y2="27.0"/><line x1="87" y1="27" x2="80.5" y2="15.7"/><line x1="87" y1="27" x2="93.5" y2="15.7"/><circle cx="87" cy="27" r="3"/></g></svg></header>
+<div class="box"><p id="quote" aria-live="polite"></p><button class="link" id="next">Another line</button></div>
+<div class="tabs" id="tabs"></div>
+<div id="guide" lang="ru" hidden style="display:grid;gap:14px"><details class="box"><summary>Как построить неделю</summary><ul><li>Пример: пн — тренировка A, ср — дорожка, пт — тренировка B, выходные — отдых или прогулка.</li><li>Силовые и кардио в один день можно. Если главная цель силовые, делай их первыми, потом 15–20 минут лёгкой ходьбы.</li><li>Между силовыми на всё тело оставляй хотя бы день отдыха.</li></ul></details><details class="box"><summary>Порядок одной тренировки</summary><ul><li>5–10 минут разминки: ходьба и круги суставами.</li><li>Первый подход нового упражнения делай с лёгким весом.</li><li>2–3 подхода по 12–15 повторов, отдых 60–90 секунд.</li><li>В конце 5 минут спокойной ходьбы.</li></ul></details><details class="box"><summary>Правильно ли я делаю?</summary><ul><li>Движение плавное: примерно 1–2 секунды усилие, 2–3 секунды возврат. Без рывков и раскачки.</li><li>Выдох на усилии, дыхание не задерживать.</li><li>Работают целевые мышцы, нет острой боли и боли в суставах.</li><li>Последние повторы трудные, но техника не ломается. Если ломается, снизь вес.</li><li>Сними себя сбоку на видео и сравни с инструкцией тренажёра. Хотя бы пару занятий с тренером очень помогут.</li></ul></details><details class="box"><summary>Техника: тренировка A</summary><ul><li><b>Тяга сверху:</b> грудь вперёд, тяни локтями вниз к верху груди, не за голову.</li><li><b>Бабочка:</b> спина прижата, локти чуть согнуты, своди без удара, назад до комфортной растяжки.</li><li><b>Разгибания на трицепс:</b> локти у корпуса, двигаются только предплечья.</li><li><b>Приседания на стул:</b> таз назад, колени по направлению носков, коснись стула и встань.</li><li><b>Ягодичный мост:</b> лёжа, стопы на полу, подними таз до прямой линии, поясницу не прогибай. Поднимай невысоко и без натуги; спроси окулиста, так как голова ниже таза.</li><li><b>Dead bug:</b> лёжа на спине, поясница прижата, медленно опускай противоположные руку и ногу.</li></ul></details><details class="box"><summary>Техника: тренировка B</summary><ul><li><b>Горизонтальная тяга:</b> спина прямая, локти назад вдоль корпуса, не раскачивайся.</li><li><b>Жим от груди:</b> лопатки прижаты, жми без жёсткого замыкания локтей.</li><li><b>Бицепс:</b> локти неподвижны, корпус не помогает.</li><li><b>Выпады назад:</b> держись за опору, шаг назад, переднее колено по носку.</li><li><b>Подъёмы на носки:</b> вверх, пауза, медленно вниз.</li><li><b>Bird dog:</b> на четвереньках, вытяни противоположные руку и ногу, таз ровно, взгляд чуть вперёд.</li></ul></details><details class="box"><summary>Предтрены</summary><ul><li>Они не обязательны. Еда и сон дают базу.</li><li><b>Кофеин:</b> бодрость, обычно за 30–60 минут. Может усиливать тревогу, мешать сну и влиять на глазное давление.</li><li><b>Цитруллин:</b> берут для выносливости в подходах, обычно за 30–60 минут. Эффект умеренный.</li><li><b>Бета-аланин:</b> для усилий около 1–4 минут, работает при регулярном приёме. Может вызывать покалывание.</li><li><b>Креатин:</b> сила и мышцы, принимают регулярно, время не так важно.</li><li><b>Важно:</b> при болезнях глаз или приёме любых лекарств ничего из этого не начинай без согласия врача. Смеси с йохимбином, синефрином или «секретной формулой» не бери.</li></ul></details><details class="box"><summary>Когда остановиться</summary><ul><li>Боль в глазу, затуманенное зрение, круги вокруг света: прекрати и срочно свяжись с врачом.</li><li>Боль в груди, обморок, сильное головокружение или необычная одышка: прекрати и вызови помощь (112).</li><li>Острая боль в мышце или суставе: прекрати упражнение.</li><li>При высоком глазном давлении избегай натуживания и положений вниз головой. Окулисту покажи этот список упражнений.</li></ul></details></div>
+<div id="log" style="display:grid;gap:14px">
+<div class="box"><div class="flex"><div class="clock"><svg class="dial" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="32" cy="32" r="30"/><line x1="32" y1="5" x2="32" y2="11" transform="rotate(0 32 32)"/><line x1="32" y1="5" x2="32" y2="8" transform="rotate(30 32 32)"/><line x1="32" y1="5" x2="32" y2="8" transform="rotate(60 32 32)"/><line x1="32" y1="5" x2="32" y2="11" transform="rotate(90 32 32)"/><line x1="32" y1="5" x2="32" y2="8" transform="rotate(120 32 32)"/><line x1="32" y1="5" x2="32" y2="8" transform="rotate(150 32 32)"/><line x1="32" y1="5" x2="32" y2="11" transform="rotate(180 32 32)"/><line x1="32" y1="5" x2="32" y2="8" transform="rotate(210 32 32)"/><line x1="32" y1="5" x2="32" y2="8" transform="rotate(240 32 32)"/><line x1="32" y1="5" x2="32" y2="11" transform="rotate(270 32 32)"/><line x1="32" y1="5" x2="32" y2="8" transform="rotate(300 32 32)"/><line x1="32" y1="5" x2="32" y2="8" transform="rotate(330 32 32)"/><line id="hand" x1="32" y1="32" x2="32" y2="13" stroke-width="2.5"/></svg><span id="timer">1:30</span></div><button id="rest">Start rest</button></div><p class="mut">Breathe out on the effort. Stop if you feel pain, eye pressure or blurred vision.</p></div>
+<div id="form" style="display:grid;gap:14px"></div>
+<button class="pri" id="save">Save workout</button>
+<p id="msg" class="mut" role="status"></p>
+<h2>History</h2>
+<p class="mut" id="sync">Saved on this device.</p>
+<div id="hist" style="display:grid;gap:10px"></div>
+</div>
+<div class="box" lang="ru"><h3>Резервная копия</h3><p class="mut">История хранится только в этом браузере. Иногда сохраняй копию в файл.</p><div class="two"><button id="exp">Сохранить копию</button><button id="imp">Загрузить копию</button></div><input type="file" id="file" accept=".json,application/json" hidden><p class="mut" id="bmsg" role="status"></p></div>
+</main>
+<script>
+const PLAN={A:[["Lat pulldown (front)",1],["Butterfly",1],["Triceps pushdown",1],["Chair squats",0],["Glute bridges",0],["Dead bugs",0]],
+B:[["Seated row (low pulley)",1],["Chest press",1],["Biceps curl (low pulley)",1],["Reverse lunges",0],["Calf raises",0],["Bird dogs",0]]};
+const $=id=>document.getElementById(id);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let local=load("rl-local",[]),remote=[],col=null,tab=load("rl-tab","A"),draft=load("rl-draft",{});
+if(!["A","B","T","G"].includes(tab))tab="A";
+const all=()=>{const m=new Map();[...local,...remote].forEach(s=>m.set(s.id,s));return [...m.values()].sort((a,b)=>b.at-a.at)};
+const last=n=>{for(const s of all()){const e=(s.ex||[]).find(x=>x.n===n);if(e)return e}};
+const desc=e=>e.sets.map(s=>(s.kg!==""?s.kg+" kg × ":"")+s.r).join(", ");
+function field(key,label,mode,ph){const i=el("input",{id:key,inputMode:mode,value:draft[key]??"",placeholder:ph||""});i.setAttribute("aria-label",label);i.oninput=()=>{draft[key]=i.value;store("rl-draft",draft)};return i}
+function render(){
+ $("tabs").replaceChildren(...[["A","Workout A"],["B","Workout B"],["T","Treadmill"],["G","Гайд"]].map(([k,t])=>{const b=el("button",{textContent:t,onclick:()=>{tab=k;store("rl-tab",k);$("msg").textContent="";render()}});b.setAttribute("aria-pressed",tab===k);return b}));
+ $("guide").hidden=tab!=="G";$("log").hidden=tab!=="G"?false:true;
+ $("guide").style.display=tab==="G"?"grid":"none";$("log").style.display=tab==="G"?"none":"grid";
+ const f=$("form");f.replaceChildren();
+ if(tab==="G"){history();return}
+ if(tab==="T"){f.append(el("div",{className:"box"},el("h3",{textContent:"Treadmill"}),el("p",{className:"mut",textContent:"Easy day: 25–30 min brisk walk or light jog."}),el("div",{className:"two"},el("label",{},"Minutes",field("T-min","Minutes","decimal")),el("label",{},"Distance, km",field("T-km","Distance in km","decimal")))))}
+ else PLAN[tab].forEach(([n,w],x)=>{
+  const p=last(n),count=Number(draft[tab+x+"-n"])||2,box=el("div",{className:"box"},el("h3",{textContent:n}),el("p",{className:"mut",textContent:p?"Last time: "+desc(p):"Aim for 12–15 reps, with 2–3 left in the tank."}));
+  if(w&&p&&p.sets.length>1&&p.sets.every(s=>Number(s.r)>=15))box.append(el("p",{className:"tip",textContent:"All sets hit 15. If they felt comfortable, try the next plate and start at 12."}));
+  box.append(el("div",{className:"row head"},el("span",{textContent:"Set"}),el("span",{textContent:w?"Kg":""}),el("span",{textContent:"Reps"}),el("span",{textContent:"Done"})));
+  for(let i=0;i<count;i++){const k=`${tab}${x}-${i}`;
+   const done=el("button",{textContent:"✓",onclick:()=>{draft[k+"d"]=!draft[k+"d"];if(draft[k+"d"]){const r=$(k+"r");if(!r.value){r.value=12;draft[k+"r"]="12"}startRest();spin()}store("rl-draft",draft);done.setAttribute("aria-pressed",!!draft[k+"d"])}});
+   done.setAttribute("aria-pressed",!!draft[k+"d"]);done.setAttribute("aria-label",`${n} set ${i+1} done`);
+   box.append(el("div",{className:"row"},el("span",{textContent:i+1}),w?field(k+"k",`${n} set ${i+1} kg`,"decimal",p?.sets[i]?.kg):el("span",{className:"mut",textContent:"body"}),field(k+"r",`${n} set ${i+1} reps`,"numeric","12–15"),done))}
+  if(count<4)box.append(el("button",{className:"link",textContent:"+ Add set",onclick:()=>{draft[tab+x+"-n"]=count+1;store("rl-draft",draft);render()}}));
+  f.append(box)});
+ history()}
+function history(){
+ const s=all(),wk=s.filter(x=>x.at>Date.now()-7*864e5).length;
+ $("week").textContent=wk+(wk===1?" session":" sessions")+" in the last 7 days";
+ $("hist").replaceChildren(...(s.length?s.map(x=>{
+  const d=el("button",{className:"link",textContent:"Delete",onclick:async()=>{if(d.textContent==="Delete"){d.textContent="Tap again to delete";return}
+   try{if(col&&remote.some(r=>r.id===x.id))await col.doc(x.id).delete();local=local.filter(r=>r.id!==x.id);remote=remote.filter(r=>r.id!==x.id);store("rl-local",local);render()}catch{d.textContent="Could not delete. Try again later."}}});
+  return el("div",{className:"box"},el("h3",{textContent:(x.type==="T"?"Treadmill":"Workout "+x.type)+" · "+new Date(x.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}),...(x.type==="T"?[el("p",{textContent:`${x.min} min`+(x.km?`, ${x.km} km`:"")})]:(x.ex||[]).map(e=>el("p",{textContent:e.n+": "+desc(e)}))),d)}):[el("p",{className:"mut",textContent:"No workouts yet. Your first saved one will show up here."})]))}
+const LINES=["One rep is one tooth on the gear. Keep it turning.","Your pace is yours. Wind it up again tomorrow.","Precision first. Weight follows.","Small gears move big hands.","Showing up on time is a skill. Train it.","Clean form, calm breath, next rep.","A missed day doesn't break the clock. Start from today.","Read your last numbers, then make your move."];
+let q=new Date().getDate()%LINES.length,turn=0;
+const showLine=()=>$("quote").textContent=LINES[q];
+$("next").onclick=()=>{q=(q+1)%LINES.length;showLine();spin()};
+function spin(){turn++;document.querySelectorAll(".g").forEach(g=>g.style.transform=`rotate(${turn*30*g.dataset.d}deg)`)}
+showLine();
+let tm;function startRest(){const end=Date.now()+90000;clearInterval(tm);const tick=()=>{const l=Math.max(0,Math.round((end-Date.now())/1000));$("timer").textContent=l?Math.floor(l/60)+":"+String(l%60).padStart(2,"0"):"Go";$("hand").style.transform=`rotate(${(90-l)*4}deg)`;if(!l)clearInterval(tm)};tick();tm=setInterval(tick,500)}
+$("rest").onclick=startRest;
+$("save").onclick=async()=>{
+ const num=v=>String(v??"").trim().replace(",",".");
+ const s={id:"s"+Date.now(),at:Date.now(),type:tab};
+ if(tab==="T"){s.min=num(draft["T-min"]);s.km=num(draft["T-km"]);if(!(s.min>0)){$("msg").textContent="Enter the minutes first.";return}}
+ else{s.ex=PLAN[tab].map(([n],x)=>{const sets=[];for(let i=0;i<4;i++){const k=`${tab}${x}-${i}`,r=num(draft[k+"r"]);if(r>0){let kg=num(draft[k+"k"]);if(!kg&&draft[k+"d"])kg=String(last(n)?.sets[i]?.kg??"");sets.push({kg,r})}}return{n,sets}}).filter(e=>e.sets.length);
+  if(!s.ex.length){$("msg").textContent="Enter reps for at least one set first.";return}}
+ local.push(s);const kept=store("rl-local",local);
+ Object.keys(draft).filter(k=>k.startsWith(tab)).forEach(k=>delete draft[k]);store("rl-draft",draft);
+ render();$("msg").textContent=kept||col?"Workout saved.":"Saved for now, but this browser will forget it when you close the page.";
+ push(s)};
+async function push(s){if(!col)return;try{const{id,...d}=s;await col.doc(id).set(d);local=local.filter(r=>r.id!==id);if(!remote.some(r=>r.id===id))remote.push(s);store("rl-local",local);history()}catch{$("sync").textContent="Couldn't sync. Workouts are kept on this device."}}
+render();
+(async()=>{try{const db=await window.claude?.use("db"),user=await window.claude?.use("user"),id=await user?.id();if(!db||!id)return;
+ const c=db.collection("data/users/"+id);let first=true;
+ c.onSnapshot(q=>{remote=q.docs.map(d=>({...d.data(),id:d.id}));$("sync").textContent="Synced to your account. Only you can see it.";if(first){first=false;col=c;local.slice().forEach(push);render()}else history()},()=>{$("sync").textContent="Couldn't sync. Workouts are kept on this device."})}catch{}})();
+$("exp").onclick=()=>{const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(all())],{type:"application/json"})),download:"rep-log-backup.json"});document.body.append(a);a.click();a.remove()};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());
+ const ok=x=>x&&typeof x.id==="string"&&Number.isFinite(x.at)&&(x.type==="T"||(["A","B"].includes(x.type)&&Array.isArray(x.ex)&&x.ex.every(v=>Array.isArray(v?.sets))));
+ if(!Array.isArray(d)||!d.every(ok))throw 0;
+ const m=new Map([...local,...d].map(x=>[x.id,x]));local=[...m.values()];const kept=store("rl-local",local);render();$("bmsg").textContent=kept?"Копия загружена.":"Браузер не даёт сохранить данные."}catch{$("bmsg").textContent="Не удалось прочитать файл. Выбери копию из Rep Log."}e.target.value=""};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
